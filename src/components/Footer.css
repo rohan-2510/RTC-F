@@ -165,12 +165,30 @@
   text-align: center;
 }
 
+.footer__bottom-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
 .footer__motto {
   font-family: var(--font-heading);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.18em;
   color: rgba(255, 255, 255, 0.4);
+}
+
+.footer__admin-link {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+  transition: color var(--transition-fast);
+}
+
+.footer__admin-link:hover {
+  color: var(--color-primary);
 }
 
 @media (min-width: 768px) {

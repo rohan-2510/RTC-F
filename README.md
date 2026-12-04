@@ -1,62 +1,97 @@
 # RTC Taekwondo Academy
 
-Official website for **Raibag Taekwondo Center (RTC)** — a martial arts academy in Raibag, Karnataka. The site presents the academy’s programs, coach, gallery, and contact details so visitors can learn about training and get in touch.
+Official website and Content Management System (CMS) for **Raibag Taekwondo Center (RTC)** — a martial arts academy in Raibag, Karnataka. Built with React, Vite, pure modular CSS, and Supabase.
 
 [![React](https://img.shields.io/badge/React-19-20232A?style=flat&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-7-646CFF?style=flat&logo=vite&logoColor=white)](https://vite.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![React Router](https://img.shields.io/badge/React_Router-7-CA4245?style=flat&logo=react-router&logoColor=white)](https://reactrouter.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?style=flat&logo=supabase&logoColor=white)](https://supabase.com/)
+[![CSS3](https://img.shields.io/badge/CSS-Modular_BEM-1572B6?style=flat&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
 
 ## Overview
 
-RTC Taekwondo Academy is a responsive marketing site built with React and Vite. All content is static and lives in the frontend. There is no server, database, or authentication.
+RTC Taekwondo Academy is a full-stack, database-driven martial arts academy website with a protected Admin Dashboard. Public visitors can explore training programs, read about head coach **Master Jaidipp Desae** (3rd Dan Black Belt), browse the photo gallery, and contact the academy directly. Authorized administrators can manage nearly all site content without touching code.
 
-Visitors can:
-
-- Browse a home page with a photo slideshow, academy highlights, and program previews
-- Read about head coach **Master Jaidipp Desae** (3rd Dan Black Belt)
-- Open the photo gallery in a lightbox
-- Find the academy on the map and reach the team by phone, email, or WhatsApp
+When Supabase environment variables are not configured, the public site gracefully falls back to the bundled academy assets and content.
 
 ## Features
 
-- **Four public pages** — Home, Coach, Gallery, and Contact, with client-side routing
-- **Responsive layout** — shared navigation and footer that work on mobile and desktop
-- **Hero slideshow** — rotating academy photos with slide controls
-- **Automatic gallery** — every image in `frontend/src/gallery` is included without editing the gallery component
-- **Direct contact** — click-to-call, email, WhatsApp, and an embedded Google Map
-- **Ready to deploy** — Vite production build with a Vercel config included
+- **Public Website** — Responsive Home, Coach, Gallery, and Contact pages with a black, white, and RTC red athletic aesthetic
+- **Pure CSS Design System** — Modular BEM stylesheets powered by CSS custom properties (`Outfit` headings, `Inter` body) with `prefers-reduced-motion` support
+- **Protected Admin Dashboard** — Secured with Supabase Auth, server-side `admin_profiles` verification, and PostgreSQL Row Level Security (RLS)
+- **Full Content Management** — Manage gallery photos, student stories, achievements, training programs, coach profile, hero slideshow, homepage highlights, and contact/social settings
+- **Supabase Media Storage** — Client-side file validation, image optimization, and storage in the `rtc-media` bucket
+- **Interactive Gallery Lightbox** — Masonry grid with fullscreen lightbox, keyboard navigation, and mobile touch swipe support
+- **Direct Contact** — Click-to-call, email, WhatsApp CTA, social links, and embedded Google Map
 
-## Pages
+## Routes
+
+### Public Pages
 
 | Route | Page | Contents |
 | --- | --- | --- |
-| `/` | Home | Hero, stats, why train at RTC, programs, student stories |
-| `/coach` | Coach | Profile, biography, and credentials |
-| `/gallery` | Gallery | Photo grid and fullscreen lightbox |
-| `/contact` | Contact | Address, phone, email, WhatsApp, and map |
+| `/` | Home | Hero slideshow, academy highlights, why choose RTC, programs, achievements, student stories, CTA |
+| `/coach` | Coach | Split-screen portrait, biography, credentials, training philosophy |
+| `/gallery` | Gallery | Responsive masonry photo grid and fullscreen lightbox |
+| `/contact` | Contact | WhatsApp & phone CTAs, address, email, social links, Google Map |
 
-## Tech stack
+### Admin CMS Routes
+
+| Route | Section | Purpose |
+| --- | --- | --- |
+| `/admin/login` | Admin Login | Email/password sign-in and password reset (no public registration) |
+| `/admin` | Overview | Content statistics and quick actions |
+| `/admin/gallery` | Gallery | Multi-photo upload, captions, featured/publish toggles, reorder, delete |
+| `/admin/stories` | Student Stories | Add, edit, publish, and reorder student testimonials |
+| `/admin/achievements` | Achievements | Manage competitions, medals, certificates, and event photos |
+| `/admin/programs` | Programs | Manage training programs, age groups, and descriptions |
+| `/admin/coach` | Coach Profile | Update bio, rank, philosophy quote, portraits, and credentials |
+| `/admin/homepage` | Homepage Content | Manage hero slides, academy highlights, and feature cards |
+| `/admin/settings` | Contact & Settings | Update academy address, phone, WhatsApp, email, map, and socials |
+
+## Tech Stack
 
 | Layer | Choice |
 | --- | --- |
 | UI | React 19 |
 | Build tool | Vite 7 |
 | Routing | React Router 7 |
-| Styling | Tailwind CSS 3 |
+| Styling | Standard CSS (CSS Variables + BEM) |
 | Icons | React Icons |
-| Hosting | Static hosting (Vercel config included) |
+| Backend & Auth | Supabase (PostgreSQL, Auth, Storage, RLS) |
+| Hosting | Vercel (`vercel.json` included) |
 
-Brand colors and fonts are set in `frontend/tailwind.config.js`: primary red `#DC2626`, near-black text, Inter for body copy, and Outfit for headings.
+## Project Structure
 
-## Getting started
+```text
+frontend/
+├── public/                 # Static fallback images & logo
+├── supabase/
+│   └── schema.sql          # PostgreSQL tables, RLS policies, storage bucket & seed data
+├── src/
+│   ├── admin/              # Admin layout, components, pages & admin.css
+│   ├── components/         # Navbar, Footer, Reveal
+│   ├── data/               # Fallback static academy data
+│   ├── gallery/            # Local fallback gallery images
+│   ├── hooks/              # Auth & SiteSettings contexts
+│   ├── pages/              # Public pages (Home, Coach, Gallery, Contact)
+│   ├── services/           # Supabase client, storage & CRUD services
+│   ├── styles/             # variables.css, global.css, typography.css, animations.css, responsive.css
+│   └── utils/              # Image validation/optimization & icon mapping
+├── .env.example            # Environment variable template
+├── SUPABASE_SETUP.md       # Step-by-step Supabase & admin provisioning guide
+└── package.json
+```
+
+## Getting Started
 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) 18 or later
 - npm (included with Node.js)
+- A [Supabase](https://supabase.com/) project (optional for static fallback preview; required for Admin CMS)
 
-### Install and run
+### Install and Run
 
 ```bash
 cd frontend
@@ -64,11 +99,18 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints in the terminal. The default is [http://localhost:5173](http://localhost:5173).
+Open the URL Vite prints in the terminal (default: [http://localhost:5173](http://localhost:5173)).
+
+### Configure Supabase
+
+See [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) for complete instructions on:
+1. Setting `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local`
+2. Running `supabase/schema.sql` in the Supabase SQL Editor
+3. Provisioning the first administrator in `admin_profiles`
 
 ### Scripts
 
-Run these from the `frontend` directory.
+Run these from the `frontend` directory:
 
 | Command | Description |
 | --- | --- |
@@ -77,40 +119,16 @@ Run these from the `frontend` directory.
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Lint the project with ESLint |
 
-
-
-## Editing the site
-
-**Text.** Page copy is in the React components:
-
-| What to change | File |
-| --- | --- |
-| Home content, stats, programs, testimonials | `frontend/src/pages/Home.jsx` |
-| Coach biography and credentials | `frontend/src/pages/Coach.jsx` |
-| Address, phone, email, WhatsApp, map | `frontend/src/pages/Contact.jsx` |
-| Footer links and contact block | `frontend/src/components/Footer.jsx` |
-| Navigation links | `frontend/src/components/Navbar.jsx` |
-
-**Fixed images** live in `frontend/public`:
-
-| Asset | File |
-| --- | --- |
-| Logo and favicon | `logo1.png` |
-| Home slideshow | `slide1.jpeg` … `slide4.jpeg` |
-| Program cards | `Children.jpeg`, `Teens.jpeg`, `Camp.jpeg` |
-| Coach portraits | `Coach.jpeg`, `coach2.jpeg`, `coach3.jpeg` |
-
-**Gallery.** Add `.jpeg`, `.jpg`, `.png`, `.gif`, `.webp`, or `.svg` files to `frontend/src/gallery`. The gallery page imports them automatically. An empty folder shows a “Photos coming soon” message.
-
 ## Deployment
 
-The frontend is a static site. `frontend/vercel.json` already sets the Vite build:
+`frontend/vercel.json` is configured for Vite:
 
-- Install command: `npm install`
-- Build command: `npm run build`
-- Output directory: `dist`
+- **Root Directory**: `frontend`
+- **Install Command**: `npm install`
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
 
-On Vercel, set the project root to `frontend`. No environment variables are required. The same `dist` folder can be uploaded to any static host.
+Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in your Vercel project's **Environment Variables** before deploying.
 
 ## Contact
 

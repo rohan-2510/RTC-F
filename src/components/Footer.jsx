@@ -118,7 +118,12 @@ const Footer = () => {
 
         <div className="footer__bottom">
           <p>&copy; {new Date().getFullYear()} {settings.academy_name} (RTC). All rights reserved.</p>
-          <p className="footer__motto">Discipline · Strength · Excellence</p>
+          <div className="footer__bottom-right">
+            <p className="footer__motto">Discipline · Strength · Excellence</p>
+            <Link to="/admin/login" className="footer__admin-link">
+              Admin Login
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
