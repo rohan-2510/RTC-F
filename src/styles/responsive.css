@@ -1,0 +1,17 @@
+/* Global Responsive Breakpoints
+   Mobile: 320px - 767px
+   Tablet: 768px - 1023px
+   Desktop: 1024px+
+*/
+
+@media (max-width: 767px) {
+  .container {
+    padding-left: var(--spacing-sm);
+    padding-right: var(--spacing-sm);
+  }
+
+  .page-banner {
+    padding-top: calc(var(--navbar-height) + var(--spacing-lg));
+    padding-bottom: var(--spacing-lg);
+  }
+}

@@ -1,71 +1,125 @@
-import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { FaBars, FaTimes, FaArrowRight } from 'react-icons/fa';
+import './Navbar.css';
+
+const NAV_LINKS = [
+  { name: 'Home', path: '/' },
+  { name: 'Coach', path: '/coach' },
+  { name: 'Gallery', path: '/gallery' },
+  { name: 'Contact', path: '/contact' },
+];
 
 const Navbar = () => {
-    const location = useLocation();
-    const isActive = (path) => location.pathname === path;
-    const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuPath, setMenuPath] = useState(null);
 
-    useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 20);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+  const mobileOpen = menuPath === location.pathname;
+  const isHome = location.pathname === '/';
+  const isActive = (path) => location.pathname === path;
 
-    // Scroll to top on route change
-    useEffect(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, [location.pathname]);
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 32);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-    const links = [
-        { name: 'Home', path: '/' },
-        { name: 'Coach', path: '/coach' },
-        { name: 'Gallery', path: '/gallery' },
-        { name: 'Contact', path: '/contact' },
-    ];
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname]);
 
-    return (
-        <nav className={`sticky top-0 z-50 transition-all duration-300 ${
-            scrolled 
-                ? 'bg-white/95 backdrop-blur-md shadow-lg shadow-black/5' 
-                : 'bg-white shadow-md'
-        }`}>
-            <div className="container mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between relative">
-                {/* Logo - Anchored conceptually left */}
-                <div className="w-full sm:w-1/4 md:w-1/3 text-center sm:text-left mb-3 sm:mb-0 z-10">
-                    <Link to="/" className="inline-block">
-                        <h2 className="text-2xl font-extrabold text-secondary font-display tracking-wider hover:text-primary transition-colors duration-300">
-                            R<span className="text-primary">T</span>C
-                        </h2>
-                    </Link>
-                </div>
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
 
-                {/* Nav Links — Formally Centered */}
-                <div className="w-full sm:w-2/4 md:w-1/3 flex space-x-5 sm:space-x-8 items-center justify-center z-10">
-                    {links.map((link) => (
-                        <Link
-                            key={link.name}
-                            to={link.path}
-                            className={`text-sm sm:text-base font-bold transition-all duration-200 px-1 sm:px-0 relative
-                                ${isActive(link.path)
-                                ? 'text-primary'
-                                : 'text-secondary/80 hover:text-primary'
-                                }`}
-                        >
-                            {link.name}
-                            {/* Animated underline */}
-                            <span className={`absolute -bottom-1 left-0 h-0.5 bg-primary rounded-full transition-all duration-300 ${
-                                isActive(link.path) ? 'w-full' : 'w-0 group-hover:w-full'
-                            }`} />
-                        </Link>
-                    ))}
-                </div>
+  const solidNav = scrolled || !isHome || mobileOpen;
 
-                {/* Empty block to provide explicit geometric balance for the center block */}
-                <div className="hidden sm:block sm:w-1/4 md:w-1/3"></div>
-            </div>
-        </nav>
-    );
+  return (
+    <header className={`navbar ${solidNav ? 'navbar--solid' : 'navbar--transparent'}`}>
+      <nav className="navbar__container" aria-label="Primary Navigation">
+        <Link to="/" className="navbar__brand">
+          <img
+            src="/logo1.png"
+            alt="RTC Taekwondo Academy Logo"
+            className="navbar__logo"
+          />
+          <div className="navbar__brand-text">
+            <span className="navbar__wordmark">
+              R<span className="navbar__wordmark-accent">T</span>C
+            </span>
+            <span className="navbar__subtitle">Taekwondo Academy</span>
+          </div>
+        </Link>
+
+        <div className="navbar__links">
+          {NAV_LINKS.map((link) => {
+            const active = isActive(link.path);
+            return (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`navbar__link ${active ? 'navbar__link--active' : ''}`}
+              >
+                {link.name}
+                <span className="navbar__link-indicator" />
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="navbar__cta">
+          <Link to="/contact" className="btn btn--primary navbar__cta-btn">
+            Join Now
+            <FaArrowRight className="navbar__cta-arrow" />
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            setMenuPath((prev) => (prev === location.pathname ? null : location.pathname))
+          }
+          className="navbar__toggle"
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
+        >
+          {mobileOpen ? <FaTimes size={22} /> : <FaBars size={22} />}
+        </button>
+      </nav>
+
+      <div className={`navbar__drawer ${mobileOpen ? 'navbar__drawer--open' : ''}`}>
+        <div className="navbar__drawer-inner">
+          {NAV_LINKS.map((link) => {
+            const active = isActive(link.path);
+            return (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`navbar__drawer-link ${
+                  active ? 'navbar__drawer-link--active' : ''
+                }`}
+              >
+                <span>{link.name}</span>
+                {active && <span className="navbar__drawer-dot" />}
+              </Link>
+            );
+          })}
+
+          <div className="navbar__drawer-cta">
+            <Link to="/contact" className="btn btn--primary navbar__drawer-btn">
+              Join Now
+              <FaArrowRight />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
 };
 
 export default Navbar;

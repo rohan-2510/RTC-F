@@ -1,115 +1,237 @@
-import { useState } from 'react';
-import { FaImages, FaTimes, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import {
+  FaImages,
+  FaTimes,
+  FaChevronLeft,
+  FaChevronRight,
+  FaExpandAlt,
+} from 'react-icons/fa';
+import { galleryService } from '../services/galleryService';
+import { isSupabaseConfigured } from '../services/supabase';
+import './Gallery.css';
 
-// Dynamically import all images from the src/gallery folder
-const imageModules = import.meta.glob('/src/gallery/*.{jpeg,jpg,png,gif,webp,svg,JPG,JPEG,PNG}', { eager: true, import: 'default' });
+// Fallback local gallery images when Supabase is not yet populated/configured
+const imageModules = import.meta.glob(
+  '/src/gallery/*.{jpeg,jpg,png,gif,webp,svg,JPG,JPEG,PNG}',
+  { eager: true, import: 'default' }
+);
 
-const images = Object.keys(imageModules).map((filePath, index) => {
-    return {
-        id: `gallery-img-${index}`,
-        imageUrl: imageModules[filePath],
-        title: `Gallery Image ${index + 1}`
-    };
-});
+const FALLBACK_IMAGES = Object.keys(imageModules)
+  .sort()
+  .map((filePath, index) => ({
+    id: `gallery-img-${index}`,
+    imageUrl: imageModules[filePath],
+    title: `RTC Taekwondo Moment ${index + 1}`,
+  }));
 
 const Gallery = () => {
-    const [selectedIndex, setSelectedIndex] = useState(null);
+  const [images, setImages] = useState(FALLBACK_IMAGES);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const touchStartX = useRef(null);
 
-    const openImage = (index) => setSelectedIndex(index);
-    const closeModal = () => setSelectedIndex(null);
-    const goNext = () => setSelectedIndex((prev) => (prev + 1) % images.length);
-    const goPrev = () => setSelectedIndex((prev) => (prev - 1 + images.length) % images.length);
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
 
-    return (
-        <div className="flex flex-col min-h-screen mt-8">
-            {/* Header */}
-                <div className="container mx-auto px-4 text-center relative z-10">
-                    <h1 className="text-4xl md:text-5xl font-extrabold mb-4 font-display">Photo Gallery</h1>
-                    <div className="w-16 h-1 bg-primary rounded-full mx-auto mt-4" />
-                </div>
+    let active = true;
+    galleryService
+      .listPublished()
+      .then((data) => {
+        if (!active) return;
+        if (data && data.length > 0) {
+          setImages(
+            data.map((item) => ({
+              id: item.id,
+              imageUrl: item.image_url,
+              title: item.title,
+              description: item.description,
+            }))
+          );
+        }
+      })
+      .catch((err) => {
+        console.warn('Gallery fetch fallback:', err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-            {/* Gallery Grid */}
-            <section className="py-16 bg-light flex-grow">
-                <div className="container mx-auto px-4">
-                    {images.length === 0 ? (
-                        <div className="text-center py-20 text-gray-400">
-                            <FaImages className="text-6xl mx-auto mb-4 text-gray-300" />
-                            <p className="text-xl font-medium">Photos coming soon!</p>
-                        </div>
-                    ) : (
-                        <>
-                            <div className="grid grid-cols-3 sm:grid-cols-2 md:grid-cols-6 gap-4 md:gap-6 max-w-6xl mx-auto">
-                                {images.map((img, index) => (
-                                    <div
-                                        key={img.id}
-                                        className="group relative overflow-hidden rounded-xl shadow-sm hover:shadow-xl border border-gray-100 aspect-square bg-white cursor-pointer transition-all duration-500 hover:-translate-y-1"
-                                        onClick={() => openImage(index)}
-                                    >
-                                        <img
-                                            src={img.imageUrl}
-                                            alt={img.title}
-                                            className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                                            onError={(e) => { e.target.onerror = null; e.target.src = '/logo1.png'; }}
-                                        />
-                                    </div>
-                                ))}
-                            </div>
-                        </>
-                    )}
-                </div>
-            </section>
+    return () => {
+      active = false;
+    };
+  }, []);
 
-            {/* Lightbox Modal with Navigation */}
-            {selectedIndex !== null && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm p-4"
-                    onClick={closeModal}
-                >
-                    <div className="relative max-w-5xl max-h-screen w-full flex justify-center items-center">
-                        {/* Close button */}
-                        <button
-                            className="absolute -top-2 right-0 md:-top-12 md:-right-2 text-white/70 hover:text-white text-3xl z-50 cursor-pointer bg-white/10 hover:bg-white/20 w-10 h-10 rounded-full flex items-center justify-center transition-all"
-                            onClick={closeModal}
-                            aria-label="Close modal"
-                        >
-                            <FaTimes />
-                        </button>
+  const openImage = (index) => setSelectedIndex(index);
+  const closeModal = useCallback(() => setSelectedIndex(null), []);
 
-                        {/* Previous */}
-                        <button
-                            className="absolute left-0 md:-left-16 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-xl z-50 cursor-pointer bg-white/10 hover:bg-white/20 w-12 h-12 rounded-full flex items-center justify-center transition-all"
-                            onClick={(e) => { e.stopPropagation(); goPrev(); }}
-                            aria-label="Previous image"
-                        >
-                            <FaChevronLeft />
-                        </button>
+  const goNext = useCallback(() => {
+    setSelectedIndex((prev) => (prev === null ? null : (prev + 1) % images.length));
+  }, [images.length]);
 
-                        {/* Image */}
-                        <img
-                            src={images[selectedIndex].imageUrl}
-                            alt={images[selectedIndex].title}
-                            className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
-                            onClick={(e) => e.stopPropagation()}
-                        />
-
-                        {/* Next */}
-                        <button
-                            className="absolute right-0 md:-right-16 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-xl z-50 cursor-pointer bg-white/10 hover:bg-white/20 w-12 h-12 rounded-full flex items-center justify-center transition-all"
-                            onClick={(e) => { e.stopPropagation(); goNext(); }}
-                            aria-label="Next image"
-                        >
-                            <FaChevronRight />
-                        </button>
-
-                        {/* Counter */}
-                        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-white/50 text-sm font-medium">
-                            {selectedIndex + 1} / {images.length}
-                        </div>
-                    </div>
-                </div>
-            )}
-        </div>
+  const goPrev = useCallback(() => {
+    setSelectedIndex((prev) =>
+      prev === null ? null : (prev - 1 + images.length) % images.length
     );
+  }, [images.length]);
+
+  useEffect(() => {
+    if (selectedIndex === null) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowRight') goNext();
+      if (e.key === 'ArrowLeft') goPrev();
+    };
+
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedIndex, closeModal, goNext, goPrev]);
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+    if (Math.abs(deltaX) > 45) {
+      if (deltaX < 0) goNext();
+      else goPrev();
+    }
+    touchStartX.current = null;
+  };
+
+  return (
+    <div className="gallery-page">
+      <section className="page-banner">
+        <div className="container">
+          <span className="section-eyebrow">Academy Moments</span>
+          <div className="gallery-banner__row">
+            <div>
+              <h1 className="page-banner__title">Photo Gallery</h1>
+              <p className="page-banner__subtitle">
+                Moments of discipline, training, sparring, and achievement from Raibag Taekwondo Center.
+              </p>
+            </div>
+            {images.length > 0 && (
+              <div className="gallery-banner__count">
+                <FaImages className="gallery-banner__count-icon" />
+                <span>{images.length} Photos</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="gallery-section">
+        <div className="container">
+          {loading ? (
+            <div className="gallery-empty">
+              <p className="gallery-empty__text">Loading gallery...</p>
+            </div>
+          ) : images.length === 0 ? (
+            <div className="gallery-empty">
+              <FaImages size={48} className="gallery-empty__icon" />
+              <p className="gallery-empty__text">Photos coming soon</p>
+            </div>
+          ) : (
+            <div className="gallery-masonry">
+              {images.map((img, index) => (
+                <button
+                  key={img.id}
+                  type="button"
+                  onClick={() => openImage(index)}
+                  className="gallery-item"
+                  aria-label={`Open ${img.title}`}
+                >
+                  <img
+                    src={img.imageUrl}
+                    alt={img.title}
+                    loading="lazy"
+                    className="gallery-item__image"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/logo1.png';
+                    }}
+                  />
+                  <div className="gallery-item__overlay">
+                    <span className="gallery-item__expand">
+                      <FaExpandAlt size={15} />
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {selectedIndex !== null && images[selectedIndex] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image lightbox"
+          className="lightbox animate-fade-in"
+          onClick={closeModal}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div className="lightbox__topbar">
+            <span className="lightbox__counter">
+              {selectedIndex + 1} / {images.length}
+            </span>
+            <button
+              type="button"
+              onClick={closeModal}
+              aria-label="Close lightbox"
+              className="lightbox__close"
+            >
+              <FaTimes size={18} />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              goPrev();
+            }}
+            aria-label="Previous image"
+            className="lightbox__nav lightbox__nav--prev"
+          >
+            <FaChevronLeft size={18} />
+          </button>
+
+          <div
+            className="lightbox__stage"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={images[selectedIndex].imageUrl}
+              alt={images[selectedIndex].title}
+              className="lightbox__image"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              goNext();
+            }}
+            aria-label="Next image"
+            className="lightbox__nav lightbox__nav--next"
+          >
+            <FaChevronRight size={18} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default Gallery;

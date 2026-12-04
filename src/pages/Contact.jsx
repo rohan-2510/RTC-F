@@ -1,90 +1,153 @@
-import { FaPhone, FaEnvelope, FaMapMarkerAlt, FaWhatsapp, FaHeadset } from 'react-icons/fa';
+import {
+  FaPhone,
+  FaEnvelope,
+  FaMapMarkerAlt,
+  FaWhatsapp,
+  FaFacebook,
+  FaInstagram,
+  FaYoutube,
+} from 'react-icons/fa';
+import Reveal from '../components/Reveal';
+import { useSiteSettings } from '../hooks/useSiteSettings';
+import './Contact.css';
 
 const Contact = () => {
-    return (
-        <div className="flex flex-col min-h-screen">
-            {/* Header */}
-                <div className="container mx-auto px-4 text-center relative z-10">
-                    <div className="inline-flex items-center gap-3 bg-black/10 backdrop-blur-sm px-5 py-2 rounded-full mb-6 mt-4">
-                        <FaHeadset className="text-primary" />
-                        <span className="text-sm font-bold tracking-wider uppercase text-white-300">Get in Touch</span>
-                    </div>
-                    <p className="text-xl font-bold text-black-400 max-w-md mx-auto">We'd love to hear from you</p>
-                    <div className="w-16 h-1 bg-primary rounded-full mx-auto mt-6" />
-                </div>
+  const { settings } = useSiteSettings();
 
-            <section className="py-16 md:py-20 bg-white flex-grow">
-                <div className="container mx-auto px-4">
-                    <div className="max-w-5xl mx-auto">
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-
-                            {/* Left: Contact Info + WhatsApp */}
-                            <div className="space-y-5">
-                                <ContactItem
-                                    icon={<FaMapMarkerAlt />}
-                                    title="Our Location"
-                                    detail="Mahadev Mangal Karyalay, Siddheshwar Galli, Raibag-591317"
-                                />
-                                <ContactItem
-                                    icon={<FaPhone />}
-                                    title="Phone"
-                                    detail="+91 9945634099"
-                                    href="tel:+919945634099"
-                                />
-                                <ContactItem
-                                    icon={<FaEnvelope />}
-                                    title="Email"
-                                    detail="prartanajd1703@gmail.com"
-                                    href="mailto:prartanajd1703@gmail.com"
-                                />
-
-                                {/* WhatsApp Button */}
-                                <div className="pt-4">
-                                    <a
-                                        href="https://wa.me/919945634099"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="bg-[#25D366] text-white px-6 py-3.5 rounded-xl hover:bg-[#1DA851] transition-all duration-300 flex items-center justify-center font-bold text-lg w-full sm:w-auto shadow-lg shadow-green-500/20 hover:shadow-green-500/40 active:scale-[0.97] group"
-                                    >
-                                        <FaWhatsapp className="mr-3 group-hover:scale-110 transition-transform" size={24} /> Chat on WhatsApp
-                                    </a>
-                                </div>
-                            </div>
-
-                            {/* Right: Map */}
-                            <div className="rounded-2xl overflow-hidden shadow-lg border border-gray-100 hover:shadow-xl transition-shadow duration-300">
-                                <iframe
-                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3898.460817385956!2d74.76777360000001!3d16.4910221!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc0c5002ac906e5%3A0xd2d2fa73fe7de92f!2sRaibag%20Taekwondo%20Centre%20-%20RTC!5e0!3m2!1sen!2sin!4v1743537987259!5m2!1sen!2sin"
-                                    width="100%"
-                                    height="420"
-                                    style={{ border: 0 }}
-                                    allowFullScreen=""
-                                    loading="lazy"
-                                ></iframe>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </section>
+  return (
+    <div className="contact-page">
+      <section className="page-banner">
+        <div className="container">
+          <span className="section-eyebrow">Get In Touch</span>
+          <h1 className="page-banner__title">Contact RTC</h1>
+          <p className="page-banner__subtitle">
+            Ready to start your Taekwondo journey? Reach out by phone, WhatsApp, or email, or visit {settings.academy_name} in person.
+          </p>
         </div>
-    );
+      </section>
+
+      <section className="contact-section">
+        <div className="container">
+          <div className="contact-grid">
+            <Reveal className="contact-info">
+              <div className="contact-actions">
+                <a
+                  href={settings.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-btn contact-btn--whatsapp"
+                >
+                  <FaWhatsapp size={20} />
+                  Chat on WhatsApp
+                </a>
+
+                <a
+                  href={settings.phoneHref}
+                  className="contact-btn contact-btn--phone"
+                >
+                  <FaPhone size={16} />
+                  Call {settings.phone_display}
+                </a>
+              </div>
+
+              <div className="contact-details">
+                <ContactRow
+                  icon={<FaMapMarkerAlt size={17} />}
+                  title="Academy Address"
+                  detail={settings.address}
+                />
+                <ContactRow
+                  icon={<FaPhone size={17} />}
+                  title="Phone"
+                  detail={settings.phone_display}
+                  href={settings.phoneHref}
+                />
+                <ContactRow
+                  icon={<FaEnvelope size={17} />}
+                  title="Email"
+                  detail={settings.email}
+                  href={settings.emailHref}
+                />
+              </div>
+
+              <div className="contact-socials">
+                <div>
+                  <p className="contact-socials__eyebrow">Follow Us</p>
+                  <p className="contact-socials__title">Connect With RTC</p>
+                </div>
+                <div className="contact-socials__list">
+                  {settings.facebook_url && (
+                    <a
+                      href={settings.facebook_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Facebook"
+                      className="contact-socials__link"
+                    >
+                      <FaFacebook size={18} />
+                    </a>
+                  )}
+                  {settings.instagram_url && (
+                    <a
+                      href={settings.instagram_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Instagram"
+                      className="contact-socials__link"
+                    >
+                      <FaInstagram size={18} />
+                    </a>
+                  )}
+                  {settings.youtube_url && (
+                    <a
+                      href={settings.youtube_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="YouTube"
+                      className="contact-socials__link"
+                    >
+                      <FaYoutube size={18} />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={120}>
+              <div className="contact-map-card">
+                <div className="contact-map-frame">
+                  <iframe
+                    title={`${settings.academy_name} Location Map`}
+                    src={settings.map_embed_url}
+                    className="contact-map-iframe"
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 };
 
-const ContactItem = ({ icon, title, detail, href }) => (
-    <div className="flex items-start group p-4 rounded-xl hover:bg-gray-50 transition-colors duration-200">
-        <div className="bg-gradient-to-br from-red-50 to-red-100 p-3.5 rounded-xl mr-4 text-primary text-lg group-hover:scale-110 transition-transform duration-300 shadow-sm">
-            {icon}
-        </div>
-        <div>
-            <h4 className="font-bold text-secondary text-lg mb-0.5">{title}</h4>
-            {href ? (
-                <a href={href} className="text-gray-500 hover:text-primary transition-colors">{detail}</a>
-            ) : (
-                <p className="text-gray-500">{detail}</p>
-            )}
-        </div>
+const ContactRow = ({ icon, title, detail, href }) => (
+  <div className="contact-row">
+    <div className="contact-row__icon">{icon}</div>
+    <div className="contact-row__body">
+      <h2 className="contact-row__title">{title}</h2>
+      {href ? (
+        <a href={href} className="contact-row__value contact-row__link">
+          {detail}
+        </a>
+      ) : (
+        <p className="contact-row__value">{detail}</p>
+      )}
     </div>
+  </div>
 );
 
 export default Contact;

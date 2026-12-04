@@ -1,97 +1,231 @@
-import React from 'react';
-import { FaGraduationCap, FaMedal, FaTrophy, FaHandshake, FaQuoteLeft } from 'react-icons/fa';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FaQuoteLeft, FaArrowRight } from 'react-icons/fa';
+import Reveal from '../components/Reveal';
+import { coachService } from '../services/coachService';
+import { isSupabaseConfigured } from '../services/supabase';
+import { getIconComponent } from '../utils/iconMap';
+import './Coach.css';
 
-const Coach = () => {
-    return (
-        <div className="flex flex-col">
-            {/* Hero Banner */}
-            <section className="bg-white py-20 md:py-28 flex flex-col items-center justify-center relative overflow-hidden">
-                {/* Subtle background pattern */}
-                <div className="absolute inset-0 opacity-[0.02]" style={{
-                    backgroundImage: `radial-gradient(circle at 20% 50%, #DC2626 1px, transparent 1px), radial-gradient(circle at 80% 50%, #DC2626 1px, transparent 1px)`,
-                    backgroundSize: '40px 40px'
-                }} />
-
-                <div className="container mx-auto px-4 relative z-10 text-center flex flex-col items-center">
-                    {/* The 3 Images Horizontal Container */}
-                    <div className="flex flex-row justify-center gap-4 md:gap-12 lg:gap-20 mb-10 w-full max-w-7xl flex-wrap sm:flex-nowrap">
-                        {[
-                            "/Coach.jpeg",
-                            "/coach3.jpeg",
-                            "/coach2.jpeg"
-                        ].map((src, idx) => (
-                            <div key={idx} className="relative group">
-                                <img
-                                    src={src}
-                                    alt={`Master Jaidipp Desae ${idx + 1}`}
-                                    className="h-56 md:h-[400px] w-auto rounded-xl border-2 border-gray-200 object-contain shadow-lg transition-all duration-500 group-hover:-translate-y-3 group-hover:shadow-2xl group-hover:border-primary/40"
-                                    onError={(e) => { e.target.onerror = null; e.target.src = '/logo1.png'; }}
-                                />
-                                {/* Reflection effect */}
-                                <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-white/20 to-transparent pointer-events-none" />
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Formatted Text Centered Below */}
-                    <h1 className="text-4xl md:text-5xl font-extrabold mb-3 uppercase tracking-tight text-secondary font-display">Master Jaidipp Desae</h1>
-                    <div className="flex items-center gap-3 mb-8">
-                        <div className="h-px w-12 bg-primary/40" />
-                        <p className="text-xl md:text-2xl text-primary font-bold tracking-wider">3rd Dan Black Belt</p>
-                        <div className="h-px w-12 bg-primary/40" />
-                    </div>
-
-                    <blockquote className="mt-4 max-w-2xl bg-gradient-to-br from-gray-50 to-white p-8 md:p-10 rounded-2xl shadow-sm border border-gray-100 relative">
-                        <FaQuoteLeft className="text-primary/15 text-5xl absolute top-4 left-6" />
-                        <p className="italic text-xl text-gray-600 leading-relaxed relative z-10">
-                            "My mission is to empower every student with the skills, discipline, and confidence to succeed both on and off the mat."
-                        </p>
-                        <footer className="text-sm font-bold text-secondary not-italic mt-5 flex items-center justify-center gap-2">
-                            <div className="w-8 h-px bg-primary" />
-                            Master Jaidipp Desae
-                        </footer>
-                    </blockquote>
-                </div>
-            </section>
-
-            {/* Bio Section */}
-            <section className="py-16 md:py-20 bg-light">
-                <div className="container mx-auto px-4 max-w-4xl">
-                    <div className="bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-gray-100">
-                        <h2 className="text-3xl font-bold text-secondary mb-6 font-display">
-                            The Journey
-                            <div className="w-16 h-1 bg-primary rounded-full mt-3" />
-                        </h2>
-                        <p className="text-gray-600 text-lg mb-6 leading-relaxed">
-                            Master Jaidipp Desae is the heart and soul of the Raibag Taekwondo Center. With over 15 years of dedicated teaching experience, he has trained thousands of students ranging from absolute beginners to national-level competitors.
-                        </p>
-                        <p className="text-gray-600 text-lg mb-8 leading-relaxed">
-                            His philosophy blends the ancient, disciplined art of traditional Taekwondo with modern sports science, ensuring every student develops physical power alongside unshakeable mental fortitude.
-                        </p>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-12">
-                            <CredentialCard icon={<FaGraduationCap />} title="WTF Certified" desc="World Taekwondo Federation globally certified Instructor." />
-                            <CredentialCard icon={<FaTrophy />} title="National Level" desc="Former National Level Competitor with multiple accolades." />
-                            <CredentialCard icon={<FaHandshake />} title="Youth Development" desc="Specializes in building unparalleled confidence in children and teens." />
-                            <CredentialCard icon={<FaMedal />} title="15+ Years" desc="Decades of dedicated coaching and martial arts leadership experience." />
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
-    );
+const FALLBACK_COACH = {
+  name: 'Master Jaidipp Desae',
+  dan_rank: '3rd Dan Black Belt',
+  intro:
+    'The heart and soul of Raibag Taekwondo Center, dedicated to shaping disciplined, confident, and resilient martial artists across every age group.',
+  biography:
+    'Master Jaidipp Desae is the heart and soul of the Raibag Taekwondo Center. With over 15 years of dedicated teaching experience, he has trained thousands of students ranging from absolute beginners to national-level competitors.\n\nHis philosophy blends the ancient, disciplined art of traditional Taekwondo with modern sports science, ensuring every student develops physical power alongside unshakeable mental fortitude.',
+  philosophy_quote:
+    'My mission is to empower every student with the skills, discipline, and confidence to succeed both on and off the mat.',
+  profile_image_url: '/Coach.jpeg',
+  secondary_image_1_url: '/coach3.jpeg',
+  secondary_image_2_url: '/coach2.jpeg',
+  credentials: [
+    {
+      icon: 'FaGraduationCap',
+      title: 'WTF Certified',
+      description: 'World Taekwondo Federation globally certified Instructor.',
+    },
+    {
+      icon: 'FaTrophy',
+      title: 'National Level',
+      description: 'Former National Level Competitor with multiple accolades.',
+    },
+    {
+      icon: 'FaHandshake',
+      title: 'Youth Development',
+      description: 'Specializes in building unparalleled confidence in children and teens.',
+    },
+    {
+      icon: 'FaMedal',
+      title: '15+ Years',
+      description: 'Decades of dedicated coaching and martial arts leadership experience.',
+    },
+  ],
 };
 
-const CredentialCard = ({ icon, title, desc }) => (
-    <div className="flex items-start gap-4 p-5 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-primary/20 group">
-        <div className="bg-gradient-to-br from-red-50 to-red-100 p-3 rounded-xl text-primary text-2xl shrink-0 group-hover:scale-110 transition-transform duration-300">
-            {icon}
+const Coach = () => {
+  const [coach, setCoach] = useState(FALLBACK_COACH);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+    coachService
+      .getProfile()
+      .then((data) => {
+        if (!active || !data || data.is_published === false) return;
+        setCoach({
+          ...FALLBACK_COACH,
+          ...data,
+          credentials:
+            Array.isArray(data.credentials) && data.credentials.length > 0
+              ? data.credentials
+              : FALLBACK_COACH.credentials,
+        });
+      })
+      .catch((err) => console.warn('Coach fetch fallback:', err.message));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const paragraphs = (coach.biography || '')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="coach-page">
+      {/* Split-Screen Hero */}
+      <section className="coach-hero">
+        <div className="container">
+          <div className="coach-hero__grid">
+            <div className="coach-hero__content">
+              <div className="coach-hero__eyebrow animate-fade-in-up">
+                <span className="coach-hero__eyebrow-line" />
+                <span className="coach-hero__eyebrow-text">
+                  Head Coach &amp; Instructor
+                </span>
+              </div>
+
+              <h1 className="coach-hero__title animate-fade-in-up">{coach.name}</h1>
+
+              <div className="coach-hero__badge animate-fade-in-up">
+                <span className="coach-hero__badge-dot" />
+                <span className="coach-hero__badge-text">{coach.dan_rank}</span>
+              </div>
+
+              <p className="coach-hero__intro animate-fade-in-up">{coach.intro}</p>
+
+              <div className="coach-hero__actions animate-fade-in-up">
+                <Link to="/contact" className="btn btn--primary">
+                  Train With Master Desae
+                  <FaArrowRight className="coach-hero__arrow" />
+                </Link>
+                <Link to="/gallery" className="btn btn--outline-light">
+                  View Training Gallery
+                </Link>
+              </div>
+            </div>
+
+            <div className="coach-hero__media">
+              <div className="coach-hero__portrait-wrap">
+                <div className="coach-hero__portrait-frame" />
+                <div className="coach-hero__portrait-card">
+                  <img
+                    src={coach.profile_image_url || '/Coach.jpeg'}
+                    alt={`${coach.name} — ${coach.dan_rank}`}
+                    className="coach-hero__portrait-img"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/logo1.png';
+                    }}
+                  />
+                  <div className="coach-hero__portrait-overlay" />
+                  <div className="coach-hero__portrait-caption">
+                    <p className="coach-hero__portrait-name">{coach.name}</p>
+                    <p className="coach-hero__portrait-meta">
+                      {coach.dan_rank} · WTF Certified
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div>
-            <h4 className="font-bold text-secondary text-lg mb-1">{title}</h4>
-            <p className="text-gray-500 text-sm leading-relaxed">{desc}</p>
+      </section>
+
+      {/* Biography & Credentials */}
+      <section className="coach-bio">
+        <div className="container">
+          <div className="coach-bio__grid">
+            <Reveal>
+              <span className="section-eyebrow">Biography</span>
+              <h2 className="section-heading section-heading--dark coach-bio__heading">
+                The Journey
+              </h2>
+              <div className="coach-bio__paragraphs">
+                {paragraphs.map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
+              </div>
+            </Reveal>
+
+            <div className="coach-credentials">
+              {coach.credentials.map((cred, idx) => {
+                const Icon = getIconComponent(cred.icon);
+                return (
+                  <Reveal key={`${cred.title}-${idx}`} delay={idx * 80}>
+                    <div className="credential-card">
+                      <div className="credential-card__icon">
+                        <Icon size={20} />
+                      </div>
+                      <h3 className="credential-card__title">{cred.title}</h3>
+                      <p className="credential-card__desc">{cred.description}</p>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
         </div>
+      </section>
+
+      {/* Training Philosophy & Visual Storytelling */}
+      <section className="coach-philosophy">
+        <div className="container">
+          <div className="coach-philosophy__grid">
+            <Reveal>
+              <div className="coach-philosophy__gallery">
+                <div className="coach-philosophy__photo">
+                  <img
+                    src={coach.secondary_image_1_url || '/coach3.jpeg'}
+                    alt={`${coach.name} coaching`}
+                    className="coach-philosophy__img"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/logo1.png';
+                    }}
+                  />
+                </div>
+                <div className="coach-philosophy__photo coach-philosophy__photo--offset">
+                  <img
+                    src={coach.secondary_image_2_url || '/coach2.jpeg'}
+                    alt={`${coach.name} in uniform`}
+                    className="coach-philosophy__img"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/logo1.png';
+                    }}
+                  />
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={120}>
+              <span className="section-eyebrow">Training Philosophy</span>
+              <h2 className="section-heading section-heading--dark coach-philosophy__heading">
+                Discipline On &amp; Off The Mat
+              </h2>
+
+              <blockquote className="coach-quote">
+                <div className="coach-quote__bar" />
+                <FaQuoteLeft className="coach-quote__icon" />
+                <p className="coach-quote__text">
+                  &ldquo;{coach.philosophy_quote}&rdquo;
+                </p>
+                <footer className="coach-quote__footer">
+                  <span className="coach-quote__line" />
+                  {coach.name}
+                </footer>
+              </blockquote>
+            </Reveal>
+          </div>
+        </div>
+      </section>
     </div>
-);
+  );
+};
 
 export default Coach;
