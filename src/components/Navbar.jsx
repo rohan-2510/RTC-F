@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaBars, FaTimes, FaArrowRight } from 'react-icons/fa';
+import { FaArrowRight } from 'react-icons/fa';
 import './Navbar.css';
 
 const NAV_LINKS = [
@@ -13,9 +13,7 @@ const NAV_LINKS = [
 const Navbar = () => {
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
-  const [menuPath, setMenuPath] = useState(null);
 
-  const mobileOpen = menuPath === location.pathname;
   const isHome = location.pathname === '/';
   const isActive = (path) => location.pathname === path;
 
@@ -30,14 +28,7 @@ const Navbar = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
 
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [mobileOpen]);
-
-  const solidNav = scrolled || !isHome || mobileOpen;
+  const solidNav = scrolled || !isHome;
 
   return (
     <header className={`navbar ${solidNav ? 'navbar--solid' : 'navbar--transparent'}`}>
@@ -78,46 +69,7 @@ const Navbar = () => {
             <FaArrowRight className="navbar__cta-arrow" />
           </Link>
         </div>
-
-        <button
-          type="button"
-          onClick={() =>
-            setMenuPath((prev) => (prev === location.pathname ? null : location.pathname))
-          }
-          className="navbar__toggle"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <FaTimes size={22} /> : <FaBars size={22} />}
-        </button>
       </nav>
-
-      <div className={`navbar__drawer ${mobileOpen ? 'navbar__drawer--open' : ''}`}>
-        <div className="navbar__drawer-inner">
-          {NAV_LINKS.map((link) => {
-            const active = isActive(link.path);
-            return (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={`navbar__drawer-link ${
-                  active ? 'navbar__drawer-link--active' : ''
-                }`}
-              >
-                <span>{link.name}</span>
-                {active && <span className="navbar__drawer-dot" />}
-              </Link>
-            );
-          })}
-
-          <div className="navbar__drawer-cta">
-            <Link to="/contact" className="btn btn--primary navbar__drawer-btn">
-              Join Now
-              <FaArrowRight />
-            </Link>
-          </div>
-        </div>
-      </div>
     </header>
   );
 };

@@ -276,3 +276,38 @@
     columns: 3;
   }
 }
+
+@media (max-width: 767px) {
+  .gallery-banner__row {
+    gap: 8px;
+  }
+
+  .gallery-banner__count {
+    padding: 5px 10px;
+    font-size: 0.625rem;
+  }
+
+  .gallery-section {
+    padding: 20px 0;
+  }
+
+  .gallery-masonry {
+    columns: 3;
+    column-gap: 8px;
+  }
+
+  .gallery-item {
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 479px) {
+  .gallery-masonry {
+    columns: 2;
+    column-gap: 6px;
+  }
+
+  .gallery-item {
+    margin-bottom: 6px;
+  }
+}

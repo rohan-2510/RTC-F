@@ -396,3 +396,128 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+@media (max-width: 767px) {
+  .coach-hero {
+    padding-top: calc(var(--navbar-height) + 16px);
+    padding-bottom: 24px;
+  }
+
+  .coach-hero__grid {
+    gap: 16px;
+  }
+
+  .coach-hero__portrait-wrap {
+    max-width: 190px;
+  }
+
+  .coach-hero__eyebrow {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .coach-hero__eyebrow-line {
+    width: 16px;
+  }
+
+  .coach-hero__eyebrow-text {
+    font-size: 0.625rem;
+  }
+
+  .coach-hero__title {
+    font-size: clamp(1.25rem, 5.5vw, 1.5625rem);
+    margin-bottom: 6px;
+  }
+
+  .coach-hero__badge {
+    padding: 4px 10px;
+    margin-bottom: 10px;
+  }
+
+  .coach-hero__badge-text {
+    font-size: 0.65rem;
+  }
+
+  .coach-hero__intro {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .coach-hero__actions {
+    gap: 8px;
+  }
+
+  .coach-bio,
+  .coach-philosophy {
+    padding: 26px 0;
+  }
+
+  .coach-bio__grid,
+  .coach-philosophy__grid {
+    gap: 16px;
+  }
+
+  .coach-bio__heading,
+  .coach-philosophy__heading {
+    margin-bottom: 10px;
+  }
+
+  .coach-bio__paragraphs {
+    font-size: 0.75rem;
+    gap: 8px;
+    line-height: 1.5;
+  }
+
+  .coach-credentials {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .credential-card {
+    padding: 12px;
+  }
+
+  .credential-card__icon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 8px;
+  }
+
+  .credential-card__title {
+    font-size: 0.875rem;
+    margin-bottom: 4px;
+  }
+
+  .credential-card__desc {
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+
+  .coach-philosophy__gallery {
+    gap: 8px;
+  }
+
+  .coach-philosophy__photo--offset {
+    margin-top: 12px;
+  }
+
+  .coach-quote {
+    padding: 14px;
+  }
+
+  .coach-quote__icon {
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+
+  .coach-quote__text {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .coach-quote__footer {
+    font-size: 0.6875rem;
+  }
+}

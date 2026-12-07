@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
 import { SiteSettingsProvider } from './hooks/useSiteSettings';
 import { ToastProvider } from './admin/components/ToastContext';
@@ -21,13 +21,16 @@ import AdminHomepage from './admin/pages/AdminHomepage';
 import AdminSettings from './admin/pages/AdminSettings';
 
 function PublicLayout() {
+  const location = useLocation();
+  const showFooter = location.pathname === '/';
+
   return (
     <div className="app-shell">
       <Navbar />
       <main className="app-main">
         <Outlet />
       </main>
-      <Footer />
+      {showFooter && <Footer />}
     </div>
   );
 }

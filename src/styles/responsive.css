@@ -1,17 +1,44 @@
 /* Global Responsive Breakpoints
-   Mobile: 320px - 767px
-   Tablet: 768px - 1023px
-   Desktop: 1024px+
+   Small mobile: up to 480px
+   Large mobile: 481px - 767px
+   Tablet: 768px - 1024px
+   Desktop: above 1024px
 */
 
 @media (max-width: 767px) {
+  :root {
+    --navbar-height: 52px;
+  }
+
   .container {
-    padding-left: var(--spacing-sm);
-    padding-right: var(--spacing-sm);
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .section-eyebrow {
+    font-size: 0.625rem;
+    letter-spacing: 0.16em;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .section-eyebrow::before {
+    width: 14px;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    gap: 6px;
   }
 
   .page-banner {
-    padding-top: calc(var(--navbar-height) + var(--spacing-lg));
-    padding-bottom: var(--spacing-lg);
+    padding-top: calc(var(--navbar-height) + 18px);
+    padding-bottom: 18px;
+  }
+
+  .page-banner__title {
+    margin-bottom: 6px;
   }
 }
